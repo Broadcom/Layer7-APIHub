@@ -4,11 +4,12 @@ import { makeStyles } from 'tss-react/mui';
 
 import { ApiApplications } from './Application';
 import { Swagger } from './Swagger';
-import { useGetRecordId } from 'react-admin';
+import { useGetRecordId, useRecordContext } from 'react-admin';
 
 export const ApiSpecs = () => {
     const { classes } = useStyles();
     const id = useGetRecordId();
+    const record = useRecordContext();
 
     const [selectedAPIkey, setSelectedAPIKey] = useState({});
     const handleKeyUpdate = useCallback(keyDetails => {
@@ -21,7 +22,7 @@ export const ApiSpecs = () => {
     return (
         <div className={classes.root}>
             <ApiApplications handleKeyUpdate={handleKeyUpdate} id={id} />
-            <Swagger apiKeyDetails={selectedAPIkey} id={id} />
+            <Swagger apiKeyDetails={selectedAPIkey} id={id} api={record} />
         </div>
     );
 };

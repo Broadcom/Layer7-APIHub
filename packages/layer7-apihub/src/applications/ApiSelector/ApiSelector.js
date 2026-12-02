@@ -1,4 +1,4 @@
-// Copyright © 2025 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+// Copyright © 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 import React, { useState, useEffect } from 'react';
 import {
     Chip,
@@ -83,6 +83,7 @@ export function ApiSelector(props) {
     // It uses the dataProvider directly instead of getMany because getMany
     // to avoid dealing with many loaded/loading states and prevent some rerender issues
     useEffect(() => {
+        let cancelled = false;
         (async () => {
             if (apiIds && apiIds.length > 0) {
                 const { data: selectedApis } = await fetchManyApisAsync({
@@ -106,6 +107,7 @@ export function ApiSelector(props) {
                     });
                     selectedApiPlans = apiPlans;
                 }
+                if (cancelled) return;
                 setInitialSelectedApis(
                     selectedApis,
                     selectedApiPlans,
@@ -119,6 +121,7 @@ export function ApiSelector(props) {
                         applicationUuid: application.id,
                     },
                 });
+                if (cancelled) return;
 
                 const selectedApiGroups = apiGroups.filter(apiGroup =>
                     ApiGroupIds.find(id => apiGroup.id === id)
@@ -126,6 +129,9 @@ export function ApiSelector(props) {
                 setInitialSelectedApiGroups(selectedApiGroups);
             }
         })();
+        return () => {
+            cancelled = true;
+        };
     }, [apiIds, ApiApiPlanIds, ApiGroupIds]);
 
     const {
@@ -163,7 +169,10 @@ export function ApiSelector(props) {
         const apiIds = records.map(item => item.id);
         form.setValue('apiIds', Array.from(apiIds), { shouldDirty: true });
         setSelectedItems(previousSelectedItems => {
-            const newSelectedItems = new Set(previousSelectedItems);
+            // replace (not append to) the apis, this runs on every reload
+            const newSelectedItems = new Set(
+                previousSelectedItems.filter(item => item.type !== 'apis')
+            );
             records.forEach(record => {
                 newSelectedItems.add({
                     type: 'apis',
@@ -197,7 +206,9 @@ export function ApiSelector(props) {
         });
 
         setSelectedItems(previousSelectedItems => {
-            const newSelectedItems = new Set(previousSelectedItems);
+            const newSelectedItems = new Set(
+                previousSelectedItems.filter(item => item.type !== 'apiGroups')
+            );
             records.forEach(record => {
                 newSelectedItems.add({
                     type: 'apiGroups',

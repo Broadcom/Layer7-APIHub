@@ -8,10 +8,40 @@ import SwaggerUI from 'swagger-ui-react';
 import 'swagger-ui-react/swagger-ui.css';
 import { makeStyles } from 'tss-react/mui';
 
-export const Swagger = ({ apiKeyDetails, id }) => {
+const PORTAL_AUTH_API_KEY = 'portal_api_key';
+const AUTH_TYPE_API_KEY = 'APIKEY';
+const AUTH_TYPE_OAUTH2 = 'OAUTH2';
+const DUMMY_KEYSECRET = '********';
+
+const initializeSwaggerUIAuth = ({ api, apiKey, system }) => {
+    const { authenticationType } = api || {};
+    const { apiKey: apiKeyValue, keySecret } = apiKey || {};
+
+    switch (authenticationType) {
+        case AUTH_TYPE_OAUTH2:
+            if (keySecret !== DUMMY_KEYSECRET) {
+                system.initOAuth({
+                    clientId: apiKeyValue,
+                    clientSecret: keySecret,
+                });
+            } else {
+                system.initOAuth({
+                    clientId: apiKeyValue,
+                    clientSecret: '',
+                });
+            }
+            break;
+        case AUTH_TYPE_API_KEY:
+            system.preauthorizeApiKey(PORTAL_AUTH_API_KEY, apiKeyValue);
+            break;
+        default:
+            break;
+    }
+};
+
+export const Swagger = ({ apiKeyDetails, id, api }) => {
     const translate = useTranslate();
     const { classes } = useStyles();
-    const { apiKey, keySecret } = apiKeyDetails || {};
 
     const { data, isLoading, error } = useGetOne('specs', { id });
 
@@ -30,11 +60,12 @@ export const Swagger = ({ apiKeyDetails, id }) => {
     return (
         <div className={classes.swagger}>
             <SwaggerUI
-                key={apiKey}
+                key={apiKeyDetails?.apiKey}
                 onComplete={system => {
-                    system.initOAuth({
-                        clientId: apiKey,
-                        clientSecret: keySecret,
+                    initializeSwaggerUIAuth({
+                        api,
+                        apiKey: apiKeyDetails,
+                        system,
                     });
                 }}
                 spec={data}

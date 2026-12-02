@@ -1,4 +1,4 @@
-// Copyright © 2025 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+// Copyright © 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 import React, { useState, useEffect, useMemo } from 'react';
 import {
     minLength,
@@ -615,7 +615,10 @@ export const ApplicationEditView = ({ userContext }) => {
                     );
                     reloadForm();
                 },
-                onSuccess: ({ data }) => {
+                onSuccess: response => {
+                    // react-admin passes the created record directly; also
+                    // tolerate a { data } wrapper.
+                    const data = response?.data ?? response;
                     setActivePanelID(PANEL_ID_NONE);
                     setAddingKeyEntry(false);
                     const { status } = data;
@@ -830,6 +833,11 @@ export const ApplicationEditView = ({ userContext }) => {
         setIsDetailsModified(false);
         setIsCustomFieldModified(false);
         setApiSelectorDataLoaded(false);
+        // drop the previous selection so the selector cannot be mounted with
+        // stale ids before the refetched data arrives
+        setApiIds([]);
+        setApiApiPlanIds([]);
+        setApiGroupIds([]);
         refresh();
         fetchData();
     };
