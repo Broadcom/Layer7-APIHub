@@ -7,6 +7,8 @@ import keys from 'lodash/keys';
 import map from 'lodash/map';
 import { makeStyles } from 'tss-react/mui';
 
+import { markdownRehypePlugins } from './markdownSanitizeSchema';
+
 export const MarkdownEditor = ({ value = '', onChange }) => {
     const tableCmd = {
         name: 'table',
@@ -56,6 +58,10 @@ export const MarkdownEditor = ({ value = '', onChange }) => {
                 extensions={[EditorView.lineWrapping]}
                 height="300px"
                 onChange={onChange}
+                previewProps={{
+                    rehypePlugins: markdownRehypePlugins,
+                    skipHtml: false,
+                }}
                 toolbars={[...existingTools, tableCmd]}
                 toolbarsMode={rightSideTools}
                 value={value}

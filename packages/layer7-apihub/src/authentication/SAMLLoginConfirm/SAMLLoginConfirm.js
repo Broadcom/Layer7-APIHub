@@ -1,4 +1,4 @@
-// Copyright © 2025 Broadcom Inc. and its subsidiaries. All Rights Reserved.
+// Copyright © 2026 Broadcom Inc. and its subsidiaries. All Rights Reserved.
 import React from 'react';
 import { Button, useTranslate } from 'react-admin';
 import { makeStyles } from 'tss-react/mui';
@@ -9,6 +9,7 @@ import queryString from 'query-string';
 import { useNavigate, useLocation } from 'react-router-dom';
 import get from 'lodash/get';
 import { useApiHub } from '../../ApiHubContext';
+import { resolveReAuthUrl } from './redirectUtils';
 
 export const SAMLLoginConfirm = props => {
     const translate = useTranslate();
@@ -25,24 +26,12 @@ export const SAMLLoginConfirm = props => {
         navigate(-1);
     };
     const reAuthenticate = () => {
-        let redirectUrl = getRedirectUrl();
-        if (redirectUrl && redirectUrl.includes('?token=')) {
-            redirectUrl = `${redirectUrl}&terminateExistingSessions=true`;
-        } else {
-            redirectUrl = `${redirectUrl}?terminateExistingSessions=true`;
-        }
         const queryParam = queryString.parse(location.search);
-        const fromUrl = get(queryParam, 'fromUrl');
-        if (fromUrl) {
-            redirectUrl = `${redirectUrl}&fromUrl=${encodeURIComponent(
-                fromUrl
-            )}`;
-        }
-        if (redirectUrl.startsWith('/')) {
-            window.location.href = `${portalURL}${redirectUrl}`;
-        } else {
-            window.location.href = redirectUrl;
-        }
+        window.location.href = resolveReAuthUrl({
+            redirectUrl: getRedirectUrl(),
+            fromUrl: get(queryParam, 'fromUrl'),
+            portalURL,
+        });
     };
 
     return (

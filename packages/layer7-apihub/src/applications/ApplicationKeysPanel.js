@@ -65,6 +65,15 @@ const APPLICATION_STATUS_DELETE_PENDING_APPROVAL =
     'DELETE_APPLICATION_PENDING_APPROVAL';
 const APPLICATION_STATUS_DELETE_FAILED = 'DELETE_FAILED';
 
+// useSourceContext must be called inside the SimpleFormIterator item so that
+// getSource() resolves to the prefixed path (e.g. apiKeys.0.clientMetadata).
+// Calling it from ApplicationKeysPanel itself yields the root context, so
+// setValue(getSource(...)) would write to the wrong form field.
+const ItemSourceContextRenderer = ({ render, ...params }) => {
+    const sourceContext = useSourceContext();
+    return render({ ...params, sourceContext });
+};
+
 export const ApplicationKeysPanel = ({
     activePanelID,
     addingKeyEntry,
@@ -258,7 +267,6 @@ export const ApplicationKeysPanel = ({
         false
     );
 
-    const sourceContext = useSourceContext();
     const {
         mutate: fetchClientDefinitions,
         data: clientDefinitionsData1,
@@ -270,7 +278,7 @@ export const ApplicationKeysPanel = ({
             }),
     });
     const clientDefinitionsData = get(clientDefinitionsData1, 'data');
-    const renderKey = ({ scopedFormData }) => {
+    const renderKey = ({ scopedFormData, sourceContext }) => {
         if (!sourceContext.getSource('apiKey') && !addingKeyEntry) {
             return <span />;
         }
@@ -891,7 +899,14 @@ export const ApplicationKeysPanel = ({
                 disableReordering={true}
                 getItemLabel={() => ''}
             >
-                <FormDataConsumer>{renderKey}</FormDataConsumer>
+                <FormDataConsumer>
+                    {params => (
+                        <ItemSourceContextRenderer
+                            {...params}
+                            render={renderKey}
+                        />
+                    )}
+                </FormDataConsumer>
             </SimpleFormIterator>
         </ArrayInput>
     );
